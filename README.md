@@ -335,3 +335,47 @@ incluye revisiones adicionales a las de la tabla. Sacar 100 en el autocalificado
 garantiza la nota final.
 
 Al terminar la evaluación, el proyecto se borra (sección 5).
+
+---
+
+## Solución
+
+### Qué se cambió en el código recibido
+
+- **Secretos sembrados:** `app/backend/main.py` y `app/frontend/main.py` traían la contraseña de la base y el
+  secreto compartido como valores por defecto. Se eliminaron: ahora se leen solo de variables de entorno y el
+  servicio no arranca si faltan. Esos valores quedaron expuestos en el historial de git, así que **no se usan**
+  en ningún lado: Terraform genera valores nuevos.
+- **Dependencias vulnerables:** `fastapi==0.100.0` y `starlette==0.27.0` tenían vulnerabilidades conocidas
+  (p. ej. PYSEC-2024-38). Se actualizaron a `fastapi==0.165.2`, `starlette==1.10.0`, `uvicorn==0.55.0`,
+  `httpx==0.29.0` y `pytest==9.2.0`. Como Starlette 1.x ya no tiene `@app.on_event`, la creación de la tabla
+  pasó a un `lifespan`.
+- **Dockerfiles** para cada servicio (`python:3.11-slim`, usuario sin privilegios, escucha en `$PORT`).
+- Se quitó la carpeta `autocalificador/` del repositorio entregado: su propio código contiene el valor sembrado
+  y textos como `"DB_PASSWORD", "SHARED_SECRET"`, así que el escaneo de secretos marcaba el repositorio por el
+  calificador mismo. Se corre desde una copia fuera del repo (la evaluación oficial usa su propia copia).
+
+### Infraestructura
+
+Cloud Run (frontend y backend) + Cloud SQL PostgreSQL + Secret Manager + Artifact Registry/Cloud Build, todo con
+Terraform. Detalles, decisiones y pasos de despliegue en [`terraform/README.md`](terraform/README.md).
+
+### Pipeline (`.github/workflows/ci.yml`)
+
+En cada `push` a `main` y en cada *pull request*:
+
+| Job | Qué hace |
+|---|---|
+| Estilo | `ruff check app/` y `terraform fmt -check` |
+| Tests | `pytest` del backend y del frontend |
+| Vulnerabilidades y secretos | `pip-audit --strict` sobre todos los `requirements*.txt` y `gitleaks dir .` sobre el código |
+| Construcción | `docker build` de las dos imágenes |
+
+Cualquier hallazgo hace fallar el job (no se usa `continue-on-error`). El pipeline no despliega.
+
+## Uso de IA
+
+Se usó **Claude Code (Claude Opus 5.5, de Anthropic)** como asistente para: revisar el código recibido y
+encontrar los secretos sembrados y las dependencias vulnerables; escribir los Dockerfiles, el Terraform y el
+workflow de GitHub Actions; y redactar esta documentación. Todo el resultado fue revisado, desplegado y probado
+por el autor.

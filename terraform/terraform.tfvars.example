@@ -1,0 +1,2 @@
+# Copia este archivo como terraform.tfvars (está en .gitignore) y pon tu proyecto
+project_id = "mi-proyecto-123"
