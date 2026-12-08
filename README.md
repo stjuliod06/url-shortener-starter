@@ -351,9 +351,8 @@ Al terminar la evaluación, el proyecto se borra (sección 5).
   `httpx==0.29.0` y `pytest==9.2.0`. Como Starlette 1.x ya no tiene `@app.on_event`, la creación de la tabla
   pasó a un `lifespan`.
 - **Dockerfiles** para cada servicio (`python:3.11-slim`, usuario sin privilegios, escucha en `$PORT`).
-- Se quitó la carpeta `autocalificador/` del repositorio entregado: su propio código contiene el valor sembrado
-  y textos como `"DB_PASSWORD", "SHARED_SECRET"`, así que el escaneo de secretos marcaba el repositorio por el
-  calificador mismo. Se corre desde una copia fuera del repo (la evaluación oficial usa su propia copia).
+- La carpeta `autocalificador/` se mantiene con la versión corregida del repositorio original (sincronizada con
+  el fork), que ya no marca sus propios valores trampa como secretos del repositorio.
 
 ### Infraestructura
 

@@ -65,12 +65,16 @@ gcloud storage buckets create gs://$PROJECT_ID-tfstate --location=us-central1 \
 gcloud storage buckets update gs://$PROJECT_ID-tfstate --versioning
 ```
 
-Pon el nombre del bucket en `versions.tf` (`bucket = "<PROJECT_ID>-tfstate"`) y luego:
+El bucket de este despliegue ya está en `versions.tf` (`acortador-urls-sj-tfstate`). Para levantarlo en **otro
+proyecto**, no hace falta editar nada: se indica el bucket propio al inicializar con
+`terraform init -reconfigure -backend-config="bucket=<PROJECT_ID>-tfstate"`.
+
+
 
 ```bash
 cd terraform
 cp terraform.tfvars.example terraform.tfvars   # y escribe tu project_id
-terraform init
+terraform init                                  # o con -backend-config="bucket=..." en otro proyecto
 terraform apply                                 # ~15 min la primera vez (Cloud SQL)
 terraform output frontend_url                   # va en ENTREGA.yaml
 ```
