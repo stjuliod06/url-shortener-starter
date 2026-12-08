@@ -338,6 +338,14 @@ Al terminar la evaluación, el proyecto se borra (sección 5).
 
 ---
 
+## Equipo
+
+| Integrante | Correo |
+|---|---|
+| Stiven Julio | stjuliod@unal.edu.co |
+| Simón Cardona Yepes | sicardonay@unal.edu.co |
+| Juan Miguel Márquez | jmarquezba@unal.edu.co |
+
 ## Solución
 
 ### Qué se cambió en el código recibido
@@ -377,4 +385,4 @@ Cualquier hallazgo hace fallar el job (no se usa `continue-on-error`). El pipeli
 Se usó **Claude Code (Claude Opus 5.5, de Anthropic)** como asistente para: revisar el código recibido y
 encontrar los secretos sembrados y las dependencias vulnerables; escribir los Dockerfiles, el Terraform y el
 workflow de GitHub Actions; y redactar esta documentación. Todo el resultado fue revisado, desplegado y probado
-por el autor.
+por el equipo.
